@@ -1,0 +1,32 @@
+name: AQTradingApp
+options:
+  bundleIdPrefix: com.aqtechnicals
+  deploymentTarget:
+    iOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+targets:
+  AQTradingApp:
+    type: application
+    platform: iOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: AQTradingApp
+        excludes:
+          - WebAssets
+          - Info.plist
+    resources:
+      - path: AQTradingApp/Assets.xcassets
+      - path: AQTradingApp/WebAssets
+        type: folder
+    info:
+      path: AQTradingApp/Info.plist

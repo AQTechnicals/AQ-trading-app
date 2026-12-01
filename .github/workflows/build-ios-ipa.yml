@@ -1,0 +1,56 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ios_app/**'
+      - 'index.html'
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync latest web assets and icon into iOS bundle
+        run: |
+          mkdir -p ios_app/AQTradingApp/WebAssets
+          cp index.html manifest.json icon.svg icon-192.png app_icon.png ios_app/AQTradingApp/WebAssets/
+          mkdir -p ios_app/AQTradingApp/Assets.xcassets/AppIcon.appiconset
+          sips -z 1024 1024 app_icon.png --out ios_app/AQTradingApp/Assets.xcassets/AppIcon.appiconset/Icon-1024.png
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios_app
+        run: xcodegen generate
+
+      - name: Build unsigned iOS App
+        working-directory: ios_app
+        run: |
+          xcodebuild \
+            -project AQTradingApp.xcodeproj \
+            -scheme AQTradingApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Package IPA
+        working-directory: ios_app
+        run: |
+          mkdir -p ipa_out/Payload
+          cp -r build/Build/Products/Release-iphoneos/AQTradingApp.app ipa_out/Payload/
+          cd ipa_out
+          zip -r "../AQ Trading App.ipa" Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyTradingApp-iOS-IPA
+          path: "ios_app/AQ Trading App.ipa"
